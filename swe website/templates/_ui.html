@@ -1,0 +1,20 @@
+{% macro emoji(cat) %}{{ {'Beach':'🏖️','Cultural':'🏛️','Adventure':'🏜️','City Break':'🌆'}.get(cat, '🧭') }}{% endmacro %}
+{% macro cls(cat) %}c-{{ (cat or 'other')|lower|replace(' ', '-') }}{% endmacro %}
+{% macro status(s) %}<span class="status st-{{ s|lower }}">{{ s }}</span>{% endmacro %}
+{% macro trip_card(t) %}
+<a class="trip-card" href="{{ url_for('trip', tid=t.trip_id) }}">
+  <div class="cover {{ cls(t.category) }}">
+    <span class="pill">{{ t.category }}</span>{{ emoji(t.category) }}
+    <span class="when">{{ t.start_date|nice_date }}</span>
+  </div>
+  <div class="body">
+    <h3>{{ t.title }}</h3>
+    <div class="place">📍 {{ t.city }}, {{ t.country }}</div>
+    <div class="seats {{ 'low' if t.seats_left <= 5 }}">{{ t.seats_left ~ ' seats left' if t.seats_left > 0 else 'Fully booked' }}</div>
+    <div class="foot">
+      <div class="price">{{ t.price_per_person|money }} <small>EGP / person</small></div>
+      <span class="btn sm sea">View</span>
+    </div>
+  </div>
+</a>
+{% endmacro %}

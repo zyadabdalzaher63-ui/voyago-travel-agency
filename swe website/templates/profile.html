@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block title %}My profile{% endblock %}
+{% block body %}
+<h1>My profile</h1><p class="sub">View and update your account details.</p>
+<div class="profile">
+  <div class="id-card">
+    <div class="ava">{{ user.full_name[0]|upper }}</div>
+    <h2 style="margin:0">{{ user.full_name }}</h2>
+    <div style="opacity:.75">{{ user.email }}</div>
+    <div style="opacity:.6;font-size:13px;margin-top:4px">{{ user.role|capitalize }} · member since {{ user.created_at|nice_date }}</div>
+    {% if user.role == 'customer' %}
+    <div class="stats"><div><b>{{ stats.n }}</b><span>Active bookings</span></div><div><b>{{ stats.spent|money }}</b><span>EGP booked</span></div></div>
+    {% endif %}
+  </div>
+  <div class="panel">
+    <h2>Edit details</h2>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="grid2">
+        <label><span>Full name</span><input name="full_name" value="{{ user.full_name }}" required></label>
+        <label><span>Mobile</span><input name="phone" value="{{ user.phone or '' }}" placeholder="01012345678"></label>
+        <label><span>City</span><input name="city" value="{{ user.city or '' }}" placeholder="e.g. Alexandria"></label>
+        <label><span>Email <span class="hint">(can't be changed)</span></span><input value="{{ user.email }}" disabled></label>
+      </div>
+      <fieldset><legend>Change password (optional)</legend>
+        <div class="grid2">
+          <label><span>Current password</span><input type="password" name="current_password" autocomplete="current-password"></label>
+          <label><span>New password</span><input type="password" name="new_password" minlength="8" autocomplete="new-password"></label>
+        </div>
+      </fieldset>
+      <button>Save changes</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

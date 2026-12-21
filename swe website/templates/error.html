@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}{{ 'Not allowed' if code == 403 else 'Not found' }}{% endblock %}
+{% block body %}
+<div class="empty"><div class="big">{{ '🚫' if code == 403 else '🗺️' }}</div>
+<h2>{{ "You can't open this page." if code == 403 else "We couldn't find that page." }}</h2>
+<a class="btn" href="{{ url_for('home') }}">Back to home</a></div>
+{% endblock %}

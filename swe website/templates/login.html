@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Log in{% endblock %}
+{% block body %}
+<section class="auth">
+  <div class="art"><div class="big">🌍</div><h2>Welcome back, traveller.</h2><p>Your trips and bookings are waiting.</p></div>
+  <div class="form">
+    <h1>Log in</h1><p class="sub">Use the email you signed up with.</p>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label><span>Email</span><input type="email" name="email" required autofocus></label>
+      <label><span>Password</span><input type="password" name="password" required></label>
+      <button class="wide">Log in</button>
+    </form>
+    <p class="place" style="text-align:center;margin-top:16px">No account yet? <a href="{{ url_for('register', next=request.args.get('next')) }}">Create one</a></p>
+    <div class="demo"><b>Demo accounts</b><br>Customer: customer@example.com / customer123<br>Agent: agent@example.com / agent123</div>
+  </div>
+</section>
+{% endblock %}

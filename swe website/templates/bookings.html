@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% from "_ui.html" import emoji, cls, status as st %}
+{% block title %}Bookings{% endblock %}
+{% block body %}
+<div class="head-row" style="margin-top:0">
+  <div><h1>{{ 'All bookings' if user.role == 'agent' else 'My bookings' }}</h1>
+  <p class="sub" style="margin:0">{{ 'Confirm new requests and handle cancellations.' if user.role == 'agent' else 'Track and manage your reservations.' }}</p></div>
+  {% if user.role == 'customer' %}<a class="btn" href="{{ url_for('trips') }}">+ Book a trip</a>{% endif %}
+</div>
+<nav class="chips">
+  <a href="{{ url_for('bookings') }}" class="{{ '' if status else 'on' }}">All <b>{{ counts.values()|sum }}</b></a>
+  {% for s in STATUSES %}<a href="{{ url_for('bookings', status=s) }}" class="{{ 'on' if status == s }}">{{ s }} <b>{{ counts.get(s, 0) }}</b></a>{% endfor %}
+</nav>
+{% for b in rows %}
+<a class="ticket" href="{{ url_for('booking', bid=b.booking_id) }}">
+  <div class="stub" style="background:var(--sea-light)">🎟️</div>
+  <div>
+    <div class="ref">{{ b.booking_ref }}</div>
+    <h3>{{ b.title }}</h3>
+    <div class="place">📍 {{ b.city }}, {{ b.country }} · 🗓 {{ b.start_date|nice_date }} · 👥 {{ b.num_travellers }} · {{ b.room }} room{% if user.role == 'agent' %} · 👤 {{ b.customer }}{% endif %}</div>
+  </div>
+  <div class="right">{{ st(b.status) }}<div class="price" style="font-size:20px;margin-top:6px">{{ b.total_price|money }} <small>EGP</small></div></div>
+</a>
+{% else %}
+<div class="empty"><div class="big">🧳</div><p>{{ 'No bookings with this status.' if status else ('No bookings yet.' if user.role == 'agent' else "You haven't booked a trip yet.") }}</p>
+{% if user.role == 'customer' and not status %}<a class="btn" href="{{ url_for('trips') }}">Explore trips</a>{% endif %}</div>
+{% endfor %}
+{% endblock %}

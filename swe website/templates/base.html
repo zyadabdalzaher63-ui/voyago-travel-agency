@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Voyago{% endblock %} · Voyago Travel</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="logo" href="{{ url_for('home') }}">✈ Voy<b>ago</b></a>
+  {% set ep = request.endpoint %}
+  <nav class="menu">
+    <a href="{{ url_for('home') }}" class="{{ 'on' if ep == 'home' }}">Home</a>
+    <a href="{{ url_for('trips') }}" class="{{ 'on' if ep in ('trips','trip') }}">Explore trips</a>
+    {% if user %}<a href="{{ url_for('bookings') }}" class="{{ 'on' if ep in ('bookings','booking') }}">{{ 'All bookings' if user.role == 'agent' else 'My bookings' }}</a>{% endif %}
+    {% if user and user.role == 'agent' %}<a href="{{ url_for('manage_trips') }}" class="{{ 'on' if ep == 'manage_trips' }}">Manage trips</a>{% endif %}
+  </nav>
+  <div class="me">
+  {% if user %}
+    {% if user.role == 'agent' %}<span class="badge-role">Agent</span>{% endif %}
+    <a class="dot" href="{{ url_for('profile') }}" title="My profile">{{ user.full_name[0]|upper }}</a>
+    <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">Log out</button></form>
+  {% else %}
+    <a class="btn line sm" href="{{ url_for('login') }}">Log in</a>
+    <a class="btn sm" href="{{ url_for('register') }}">Sign up</a>
+  {% endif %}
+  </div>
+</div></header>
+<div class="wrap">
+  {% with msgs = get_flashed_messages() %}{% if msgs %}<div class="flashes">{% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+</div>
+<main><div class="wrap">{% block body %}{% endblock %}</div></main>
+<footer>Voyago Travel Agency · Flask + SQLite course project</footer>
+</body></html>

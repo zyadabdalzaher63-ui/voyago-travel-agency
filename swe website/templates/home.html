@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% from "_ui.html" import trip_card, emoji, cls %}
+{% block title %}Home{% endblock %}
+{% block body %}
+<section class="hero">
+  <h1>Find your next trip. Book it in minutes.</h1>
+  <p>Hand-picked trips across Egypt and abroad. Search, reserve your seats and track every booking from one account.</p>
+  <form class="finder" action="{{ url_for('trips') }}">
+    <input name="q" placeholder="Where to? Luxor, Dahab, Paris…">
+    <select name="category"><option value="">Any trip type</option>{% for c in categories %}<option value="{{ c.category_id }}">{{ c.name }}</option>{% endfor %}</select>
+    <input type="date" name="after" aria-label="Departing after">
+    <button>Search trips</button>
+  </form>
+</section>
+
+<div class="cats">
+  {% for c in categories %}
+  <a class="cat" href="{{ url_for('trips', category=c.category_id) }}"><span class="em {{ cls(c.name) }}">{{ emoji(c.name) }}</span><div><b>{{ c.name }}</b><br><small class="place">Browse trips →</small></div></a>
+  {% endfor %}
+</div>
+
+<div class="head-row"><div><h2>Filling up fast</h2><p class="sub" style="margin:0">Trips with the fewest seats left.</p></div><a class="btn line sm" href="{{ url_for('trips') }}">See all trips</a></div>
+<div class="trips">{% for t in featured %}{{ trip_card(t) }}{% else %}<p class="sub">No upcoming trips yet.</p>{% endfor %}</div>
+
+<div class="steps">
+  <div class="step"><div class="n">01</div><h3>Create an account</h3><p class="place">Sign up, then view and edit your profile at any time.</p></div>
+  <div class="step"><div class="n">02</div><h3>Search trips</h3><p class="place">Filter by destination, type, date and budget.</p></div>
+  <div class="step"><div class="n">03</div><h3>Book your seats</h3><p class="place">Pick a room, name your travellers and see the total.</p></div>
+  <div class="step"><div class="n">04</div><h3>Manage bookings</h3><p class="place">Follow each booking's status or cancel it.</p></div>
+</div>
+{% endblock %}

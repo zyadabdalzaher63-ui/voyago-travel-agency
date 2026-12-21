@@ -1,0 +1,69 @@
+{% extends "base.html" %}{% from "_ui.html" import emoji, cls %}
+{% block title %}{{ t.title }}{% endblock %}
+{% block body %}
+<p class="place"><a href="{{ url_for('trips') }}">← All trips</a></p>
+<div class="trip-hero {{ cls(t.category) }}"><span class="pill">{{ t.category }}</span>{{ emoji(t.category) }}</div>
+<div class="layout">
+  <div>
+    <h1>{{ t.title }}</h1>
+    <p class="place">📍 {{ t.city }}, {{ t.country }}{% if not t.is_active %} · <b>Hidden from customers</b>{% endif %}</p>
+    <div class="facts">
+      <div class="fact"><b>{{ t.start_date|nice_date }}</b><span>Departure</span></div>
+      <div class="fact"><b>{{ t.end_date|nice_date }}</b><span>Return</span></div>
+      <div class="fact"><b>{{ days }} day{{ 's' if days != 1 }}</b><span>Duration</span></div>
+      <div class="fact"><b class="seats {{ 'low' if t.seats_left <= 5 }}">{{ t.seats_left }} / {{ t.capacity }}</b><span>Seats left</span></div>
+    </div>
+    <h2>About this trip</h2>
+    <p>{{ t.description }}</p>
+  </div>
+
+  <aside class="panel sticky">
+    <div class="price">{{ t.price_per_person|money }} <small>EGP per person</small></div>
+    {% if not bookable %}
+      <p class="sub mt">{{ 'This trip is fully booked.' if t.seats_left <= 0 else 'This trip is not open for booking.' }}</p>
+    {% elif not user %}
+      <p class="sub mt">Log in or create an account to book this trip.</p>
+      <a class="btn wide" href="{{ url_for('login', next=request.path) }}">Log in to book</a>
+      <p class="place" style="text-align:center">New here? <a href="{{ url_for('register', next=request.path) }}">Sign up</a></p>
+    {% elif user.role != 'customer' %}
+      <p class="sub mt">Agents can't book trips. Log in with a customer account to book.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('book', tid=t.trip_id) }}" class="mt" id="bookForm">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="grid2">
+        <label><span>Travellers</span><input type="number" name="num_travellers" id="n" min="1" max="{{ [t.seats_left, 10]|min }}" value="1" required></label>
+        <label><span>Room</span><select name="room_type_id" id="room">
+          {% for r in rooms %}<option value="{{ r.room_type_id }}" data-pct="{{ r.surcharge_pct }}">{{ r.name }}{{ ' (+' ~ r.surcharge_pct ~ '%)' if r.surcharge_pct }}</option>{% endfor %}
+        </select></label>
+      </div>
+      <fieldset><legend>Traveller names</legend><div id="names"></div></fieldset>
+      <label><span>Special requests <span class="hint">(optional)</span></span><textarea name="special_requests" rows="2" placeholder="e.g. vegetarian meals"></textarea></label>
+      <div class="total">
+        <div><span id="lineA"></span><span id="base"></span></div>
+        <div><span>Room supplement</span><span id="extra"></span></div>
+        <div class="sum"><span>Total</span><span id="sum"></span></div>
+      </div>
+      <button class="wide">Request booking</button>
+      <p class="hint" style="text-align:center;margin:10px 0 0">An agent confirms your booking. You can cancel any time before departure.</p>
+    </form>
+    <script>
+      (function(){
+        const price={{ t.price_per_person }}, n=document.getElementById('n'), room=document.getElementById('room'), box=document.getElementById('names');
+        const lead={{ user.full_name|tojson }}, fmt=v=>Math.round(v).toLocaleString('en-US')+' EGP';
+        function names(){
+          const want=Math.min(Math.max(parseInt(n.value)||1,1),+n.max), have=box.children.length;
+          for(let i=have;i<want;i++){const l=document.createElement('label');l.innerHTML='<span>'+(i?'Traveller '+(i+1):'Lead traveller')+'</span>';const inp=document.createElement('input');inp.name='traveller';inp.required=true;if(!i)inp.value=lead;l.appendChild(inp);box.appendChild(l)}
+          while(box.children.length>want)box.lastChild.remove();
+        }
+        function total(){
+          const k=Math.min(Math.max(parseInt(n.value)||1,1),+n.max), pct=+room.selectedOptions[0].dataset.pct, base=price*k, extra=base*pct/100;
+          document.getElementById('lineA').textContent=price.toLocaleString('en-US')+' × '+k;
+          document.getElementById('base').textContent=fmt(base);document.getElementById('extra').textContent=fmt(extra);document.getElementById('sum').textContent=fmt(base+extra);
+        }
+        n.addEventListener('input',()=>{names();total()});room.addEventListener('change',total);names();total();
+      })();
+    </script>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

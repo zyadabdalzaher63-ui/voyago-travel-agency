@@ -1,0 +1,60 @@
+{% extends "base.html" %}{% from "_ui.html" import status as st %}
+{% block title %}Booking {{ b.booking_ref }}{% endblock %}
+{% block body %}
+<p class="place"><a href="{{ url_for('bookings') }}">← {{ 'All bookings' if user.role == 'agent' else 'My bookings' }}</a></p>
+<div class="head-row" style="margin-top:0">
+  <div><div class="ref" style="font-family:Consolas,monospace;color:var(--soft)">{{ b.booking_ref }}</div><h1>{{ b.title }}</h1></div>
+  {{ st(b.status) }}
+</div>
+<div class="layout">
+  <div>
+    <div class="panel">
+      <h2>Trip & booking</h2>
+      <dl class="kv">
+        <dt>Destination</dt><dd>{{ b.city }}, {{ b.country }}</dd>
+        <dt>Dates</dt><dd>{{ b.start_date|nice_date }} → {{ b.end_date|nice_date }}</dd>
+        <dt>Room</dt><dd>{{ b.room }}{{ ' (+' ~ b.surcharge_pct ~ '%)' if b.surcharge_pct }}</dd>
+        <dt>Travellers</dt><dd>{{ b.num_travellers }}</dd>
+        <dt>Total</dt><dd>{{ b.total_price|money }} EGP</dd>
+        <dt>Booked on</dt><dd>{{ b.booked_at|nice_date }}</dd>
+        {% if user.role == 'agent' %}<dt>Customer</dt><dd>{{ b.customer }} · {{ b.customer_email }}{{ ' · ' ~ b.customer_phone if b.customer_phone }}</dd>{% endif %}
+        {% if b.special_requests %}<dt>Requests</dt><dd>{{ b.special_requests }}</dd>{% endif %}
+      </dl>
+      <h3 class="mt">Travellers</h3>
+      <ul class="people">{% for p in travellers %}<li>{{ '★ ' if p.is_lead }}{{ p.full_name }}</li>{% endfor %}</ul>
+    </div>
+    <div class="panel mt">
+      <h2>History</h2>
+      <ul class="timeline">
+        {% for h in history %}
+        <li><b>{{ h.old_status ~ ' → ' if h.old_status }}{{ h.new_status }}</b>
+          <small>{{ h.changed_at }} · by {{ h.who }} ({{ h.who_role }})</small>
+          {% if h.note %}<div>“{{ h.note }}”</div>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <aside class="panel sticky">
+    <h2>Actions</h2>
+    {% if can_confirm %}
+    <form method="post" action="{{ url_for('set_status', bid=b.booking_id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="status" value="Confirmed">
+      <label><span>Note <span class="hint">(optional)</span></span><input name="note" placeholder="e.g. Payment received"></label>
+      <button class="sea wide">Confirm booking</button>
+    </form>
+    {% endif %}
+    {% if can_cancel %}
+    <form method="post" action="{{ url_for('set_status', bid=b.booking_id) }}" class="{{ 'mt' if can_confirm }}" onsubmit="return confirm('Cancel booking {{ b.booking_ref }}? The seats will be released.')">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="status" value="Cancelled">
+      <label><span>Reason <span class="hint">(optional)</span></span><input name="note" placeholder="e.g. Change of plans"></label>
+      <button class="danger wide">Cancel booking</button>
+    </form>
+    {% endif %}
+    {% if not can_confirm and not can_cancel %}
+    <p class="sub" style="margin:0">{{ 'This booking is cancelled.' if b.status == 'Cancelled' else ('The trip has started, so this booking can no longer change.' if started else 'Nothing to do right now. Waiting for an agent to confirm.' if b.status == 'Pending' else 'Nothing to do right now.') }}</p>
+    {% elif user.role == 'customer' and b.status == 'Pending' %}
+    <p class="hint mt">Waiting for an agent to confirm.</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

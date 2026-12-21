@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% block title %}Manage trips{% endblock %}
+{% block body %}
+<h1>Manage trips</h1><p class="sub">Add trips and choose which ones customers can see.</p>
+<div class="layout">
+  <div class="scroll">
+    <table class="table">
+      <thead><tr><th>Trip</th><th>Dates</th><th>Price</th><th>Seats left</th><th></th></tr></thead>
+      <tbody>
+      {% for t in rows %}
+      <tr class="{{ 'off' if not t.is_active }}">
+        <td><a href="{{ url_for('trip', tid=t.trip_id) }}"><b>{{ t.title }}</b></a><br><small class="place">{{ t.city }}, {{ t.country }} · {{ t.category }}</small></td>
+        <td>{{ t.start_date|nice_date }}<br><small class="place">to {{ t.end_date|nice_date }}</small></td>
+        <td>{{ t.price_per_person|money }}</td>
+        <td><span class="seats {{ 'low' if t.seats_left <= 5 }}">{{ t.seats_left }} / {{ t.capacity }}</span></td>
+        <td><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="toggle"><input type="hidden" name="trip_id" value="{{ t.trip_id }}">
+          <button class="line sm">{{ 'Hide' if t.is_active else 'Show' }}</button></form></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <aside class="panel">
+    <h2>Add a trip</h2>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label><span>Title</span><input name="title" required></label>
+      <label><span>Description</span><textarea name="description" rows="3" required></textarea></label>
+      <div class="grid2">
+        <label><span>City</span><input name="city" list="cities" required></label>
+        <label><span>Country</span><input name="country" list="countries" required></label>
+      </div>
+      <datalist id="cities">{% for d in destinations %}<option value="{{ d.city }}">{% endfor %}</datalist>
+      <datalist id="countries">{% for c in destinations|map(attribute='country')|unique %}<option value="{{ c }}">{% endfor %}</datalist>
+      <label><span>Type</span><select name="category_id" required>{% for c in categories %}<option value="{{ c.category_id }}">{{ c.name }}</option>{% endfor %}</select></label>
+      <div class="grid2">
+        <label><span>Start</span><input type="date" name="start_date" required></label>
+        <label><span>End</span><input type="date" name="end_date" required></label>
+        <label><span>Price / person (EGP)</span><input type="number" name="price" min="1" required></label>
+        <label><span>Seats</span><input type="number" name="capacity" min="1" required></label>
+      </div>
+      <button class="wide">Add trip</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

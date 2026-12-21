@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_ui.html" import trip_card %}
+{% block title %}Explore trips{% endblock %}
+{% block body %}
+<h1>Explore trips</h1><p class="sub">Every upcoming trip you can book.</p>
+<form class="filters">
+  <label><span>Destination or trip</span><input name="q" value="{{ f.get('q','') }}" placeholder="e.g. Siwa"></label>
+  <label><span>Type</span><select name="category"><option value="">All</option>{% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if f.get('category') == c.category_id|string }}>{{ c.name }}</option>{% endfor %}</select></label>
+  <label><span>Departing after</span><input type="date" name="after" value="{{ f.get('after','') }}"></label>
+  <label><span>Max price (EGP)</span><input type="number" min="0" name="max_price" value="{{ f.get('max_price','') }}" placeholder="Any"></label>
+  <label><span>Sort</span><select name="sort">
+    <option value="date">Soonest first</option>
+    <option value="low" {{ 'selected' if f.get('sort') == 'low' }}>Price: low → high</option>
+    <option value="high" {{ 'selected' if f.get('sort') == 'high' }}>Price: high → low</option></select></label>
+  <button class="sea">Search</button>
+</form>
+<p class="count">{{ rows|length }} trip{{ '' if rows|length == 1 else 's' }} found{% if f.get('q') or f.get('category') or f.get('after') or f.get('max_price') %} · <a href="{{ url_for('trips') }}">clear filters</a>{% endif %}</p>
+{% if rows %}<div class="trips">{% for t in rows %}{{ trip_card(t) }}{% endfor %}</div>
+{% else %}<div class="empty"><div class="big">🧭</div><p>No trips match your search. Try removing a filter.</p></div>{% endif %}
+{% endblock %}
